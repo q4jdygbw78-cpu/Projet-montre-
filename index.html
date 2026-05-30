@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haute Horlogerie Market Tracker</title>
+    <!-- Intégration de Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: #1f2833;
+            --text-color: #c5a880; /* Couleur Or/Bronze style luxe */
+            --text-light: #ffffff;
+            --accent: #45f3ff;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--text-color);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--text-color);
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .watch-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .watch-card {
+            background-color: var(--card-bg);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .watch-card:hover, .watch-card.active {
+            transform: translateY(-2px);
+            border-color: var(--text-color);
+        }
+
+        .watch-brand {
+            color: var(--text-color);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .watch-model {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .watch-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            color: #aaa;
+        }
+
+        .dashboard {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 25px;
+            border: 1px solid #333;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .badge-high { background-color: #2e7d32; color: #fff; }
+        .badge-medium { background-color: #ef6c00; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>HAUTE HORLOGERIE INDEX</h1>
+        <p>Suivi en temps réel des prix, de la demande et des tendances</p>
+    </header>
+
+    <div class="container">
+        <!-- Liste des montres -->
+        <div class="watch-list" id="watchList">
+            <!-- Rempli par JavaScript -->
+        </div>
+
+        <!-- Zone Graphique et Détails -->
+        <div class="dashboard">
+            <h2 id="dashTitle">Sélectionnez une montre</h2>
+            <p id="dashRef" style="color: var(--text-color);"></p>
+            <div class="watch-stats">
+                <p>Prix Actuel Moyen: <span id="dashPrice" style="font-weight:bold; color:white;">-</span></p>
+                <p>Demande: <span id="dashDemand">-</span></p>
+                <p>Ventes mensuelles estimées: <span id="dashVolume" style="font-weight:bold; color:white;">-</span></p>
+            </div>
+            <div style="margin-top: 30px; position: relative; height:40vh; width:100%">
+                <canvas id="priceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données d'exemple (Simulation d'une base de données)
+        const watchesData = [
+            {
+                id: 1,
+                brand: "Patek Philippe",
+                model: "Nautilus 5711/1A",
+                ref: "5711/1A-010",
+                currentPrice: "115 000 €",
+                demand: "Ultra Élevée",
+                demandClass: "badge-high",
+                volume: "12 ventes",
+                historyLabels: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin"],
+                historyPrices: [95000, 102000, 108000, 105000, 110000, 115000]
+            },
+            {
+                id: 2,
+                brand: "Audemars Piguet",
+                model: "Royal Oak 'Jumbo'",
+                ref: "16202ST",
+                currentPrice: "72 000 €",
+                demand: "Très Élevée",
+                demandClass: "badge-high",
+                volume: "18 ventes",
+                historyLabels: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin"],
+                historyPrices: [68000, 69000, 74000, 73000, 71000, 72000]
+            },
+            {
+                id: 3,
+                brand: "Rolex",
+                model: "Daytona 'Panda'",
+                ref: "126500LN",
+                currentPrice: "31 500 €",
+                demand: "Élevée",
+                demandClass: "badge-high",
+                volume: "45 ventes",
+                historyLabels: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin"],
+                historyPrices: [28000, 29500, 30000, 32000, 31000, 31500]
+            },
+            {
+                id: 4,
+                brand: "F.P. Journe",
+                model: "Chronomètre Bleu",
+                ref: "CB Tantalum",
+                currentPrice: "85 000 €",
+                demand: "Exclusive (Rare)",
+                demandClass: "badge-medium",
+                volume: "2 ventes",
+                historyLabels: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin"],
+                historyPrices: [78000, 80000, 82000, 82000, 84000, 85000]
+            }
+        ];
+
+        let myChart = null;
+
+        // Générer la liste à gauche
+        const listContainer = document.getElementById('watchList');
+        watchesData.forEach((watch, index) => {
+            const card = document.createElement('div');
+            card.className = `watch-card ${index === 0 ? 'active' : ''}`;
+            card.innerHTML = `
+                <div class="watch-brand">${watch.brand}</div>
+                <div class="watch-model">${watch.model}</div>
+                <div class="watch-stats">
+                    <span>${watch.currentPrice}</span>
+                    <span class="badge ${watch.demandClass}">${watch.demand}</span>
+                </div>
+            `;
+            card.onclick = () => selectWatch(watch, card);
+            listContainer.appendChild(card);
+        });
+
+        // Fonction pour mettre à jour le graphique et les détails
+        function selectWatch(watch, element) {
+            // Gérer la classe active sur les cartes
+            document.querySelectorAll('.watch-card').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+
+            // Mettre à jour les textes
+            document.getElementById('dashTitle').innerText = `${watch.brand} - ${watch.model}`;
+            document.getElementById('dashRef').innerText = `Référence : ${watch.ref}`;
+            document.getElementById('dashPrice').innerText = watch.currentPrice;
+            document.getElementById('dashDemand').innerText = watch.demand;
+            document.getElementById('dashVolume').innerText = watch.volume;
+
+            // Détruire l'ancien graphique s'il existe pour éviter la superposition
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            // Créer le nouveau graphique
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: watch.historyLabels,
+                    datasets: [{
+                        label: 'Évolution du prix (€)',
+                        data: watch.historyPrices,
+                        borderColor: '#c5a880',
+                        backgroundColor: 'rgba(197, 168, 128, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: '#333' }, ticks: { color: '#fff' } },
+                        x: { grid: { color: '#333' }, ticks: { color: '#fff' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#fff' } }
+                    }
+                }
+            });
+        }
+
+        // Charger la première montre par défaut au démarrage
+        window.onload = () => {
+            selectWatch(watchesData[0], document.querySelector('.watch-card'));
+        };
+    </script>
+</body>
+</html>
